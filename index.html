@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Relancio – Relancez vos prospects sans effort</title>
+<meta name="description" content="Relancio aide les indépendants et petites entreprises à suivre leurs prospects, leurs opportunités et leurs relances.">
+<meta name="theme-color" content="#4f46e5">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1b1f2a;--muted:#667085;--brand:#4f46e5;--brand-d:#4338ca;--line:#e4e7ec;--danger:#d92d20;--ok:#12b76a}
+@media(prefers-color-scheme:dark){:root{--bg:#10131a;--card:#181c26;--text:#eef0f6;--muted:#9aa3b5;--line:#272d3a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.hidden{display:none!important}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+button,input,select,textarea{font:inherit}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);margin-bottom:10px}
+textarea{min-height:140px}
+.btn{background:var(--brand);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--brand-d)}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+.btn.small{padding:6px 10px;font-size:.85rem}
+.btn.danger{background:var(--danger)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+nav.top{display:flex;justify-content:space-between;align-items:center;padding:14px 0}
+.logo{font-weight:800;font-size:1.3rem;color:var(--brand)}
+.hero{text-align:center;padding:40px 0}
+.hero h1{font-size:clamp(1.8rem,6vw,3rem);line-height:1.15;margin:0 0 12px}
+.hero p{color:var(--muted);max-width:560px;margin:0 auto 20px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.stat b{display:block;font-size:1.6rem}
+.stat span,.muted{color:var(--muted);font-size:.9rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.row select{width:auto;margin:0}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border:0;padding:12px 4px;color:var(--muted);font-size:.75rem;cursor:pointer}
+.tabs button.active{color:var(--brand);font-weight:700}
+#app .wrap{padding-bottom:90px}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;background:var(--line);font-size:.75rem}
+.late{color:var(--danger);font-weight:600}
+.msg{margin:8px 0;color:var(--danger)}
+</style>
+</head>
+<body>
+
+<section id="landing">
+ <div class="wrap">
+  <nav class="top"><span class="logo">Relancio</span>
+   <div><button class="btn ghost small" data-auth="login">Connexion</button> <button class="btn small" data-auth="signup">Créer un compte</button></div></nav>
+  <header class="hero">
+   <h1>Ne perdez plus un client faute de relance</h1>
+   <p>Relancio aide les indépendants, freelances et petites entreprises à suivre leurs prospects, leurs opportunités et leurs relances, et à rédiger leurs messages commerciaux.</p>
+   <button class="btn" data-auth="signup">Commencer gratuitement</button>
+  </header>
+  <div class="grid">
+   <div class="card"><h3>Prospects et clients</h3><p class="muted">Centralisez vos contacts et vos notes au même endroit.</p></div>
+   <div class="card"><h3>Opportunités</h3><p class="muted">Suivez chaque affaire, du premier contact à la signature.</p></div>
+   <div class="card"><h3>Rappels de relance</h3><p class="muted">Sachez chaque jour qui relancer.</p></div>
+   <div class="card"><h3>Messages commerciaux</h3><p class="muted">Générez un message prêt à envoyer en quelques secondes.</p></div>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:30px">© Relancio</p>
+ </div>
+</section>
+
+<section id="auth" class="hidden">
+ <div class="wrap" style="max-width:420px">
+  <p><button class="btn ghost small" id="back">← Retour</button></p>
+  <div class="card">
+   <h2 id="auth-title">Connexion</h2>
+   <form id="auth-form">
+    <input id="email" type="email" placeholder="Adresse e-mail" autocomplete="email" required>
+    <input id="password" type="password" placeholder="Mot de passe (8 caractères minimum)" autocomplete="current-password" minlength="8" required>
+    <button class="btn" style="width:100%" id="auth-submit">Se connecter</button>
+   </form>
+   <p class="msg" id="auth-msg"></p>
+   <p class="muted"><a href="#" id="auth-toggle">Pas de compte ? Créer un compte</a></p>
+  </div>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+ <div class="wrap">
+  <nav class="top"><span class="logo">Relancio</span><button class="btn ghost small" id="logout">Déconnexion</button></nav>
+
+  <div id="view-dash">
+   <h2>Tableau de bord</h2>
+   <div class="grid" id="stats"></div>
+   <h3>Relances à traiter</h3>
+   <div id="dash-reminders"></div>
+  </div>
+
+  <div id="view-prospects" class="hidden">
+   <h2>Prospects et clients</h2>
+   <div class="card"><form id="f-prospect">
+    <input name="name" placeholder="Nom" required>
+    <input name="company" placeholder="Entreprise">
+    <input name="email" type="email" placeholder="E-mail">
+    <input name="phone" type="tel" placeholder="Téléphone">
+    <select name="status"><option value="prospect">Prospect</option><option value="client">Client</option><option value="perdu">Perdu</option></select>
+    <textarea name="notes" placeholder="Notes" style="min-height:70px"></textarea>
+    <button class="btn">Ajouter</button>
+   </form></div>
+   <div id="list-prospects"></div>
+  </div>
+
+  <div id="view-opps" class="hidden">
+   <h2>Opportunités</h2>
+   <div class="card"><form id="f-opp">
+    <select name="prospect_id" id="opp-prospect" required></select>
+    <input name="title" placeholder="Titre (ex. Refonte du site)" required>
+    <input name="amount" type="number" min="0" step="1" placeholder="Montant en €">
+    <select name="stage"><option value="nouveau">Nouveau</option><option value="contact">Contacté</option><option value="devis">Devis envoyé</option><option value="negociation">Négociation</option><option value="gagne">Gagné</option><option value="perdu">Perdu</option></select>
+    <button class="btn">Ajouter</button>
+   </form></div>
+   <div id="list-opps"></div>
+  </div>
+
+  <div id="view-reminders" class="hidden">
+   <h2>Rappels de relance</h2>
+   <div class="card"><form id="f-rem">
+    <select name="prospect_id" id="rem-prospect" required></select>
+    <input name="due_date" type="date" required>
+    <input name="note" placeholder="Note (ex. relancer le devis)">
+    <button class="btn">Ajouter</button>
+   </form></div>
+   <div id="list-rems"></div>
+  </div>
+
+  <div id="view-ai" class="hidden">
+   <h2>Messages commerciaux</h2>
+   <div class="card">
+    <select id="ai-prospect"></select>
+    <select id="ai-goal"><option value="devis">Relancer un devis</option><option value="premier">Premier contact</option><option value="merci">Remercier après un rendez-vous</option><option value="impaye">Relancer une facture impayée</option></select>
+    <select id="ai-tone"><option value="formel">Formel</option><option value="amical">Amical</option></select>
+    <button class="btn" id="ai-go">Générer le message</button>
+    <textarea id="ai-out" placeholder="Votre message apparaîtra ici" style="margin-top:10px"></textarea>
+    <button class="btn ghost" id="ai-copy">Copier</button>
+    <p class="muted" id="ai-note"></p>
+   </div>
+  </div>
+ </div>
+
+ <div class="tabs" id="tabs">
+  <button data-view="dash" class="active">Accueil</button>
+  <button data-view="prospects">Contacts</button>
+  <button data-view="opps">Affaires</button>
+  <button data-view="reminders">Rappels</button>
+  <button data-view="ai">Messages</button>
+ </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://kwrxhfnlhyhjqiouemmo.supabase.co';
+const SUPABASE_KEY='sb_publishable_IH_Kdm2W2dCfbeMYQTkuCQ_fucfigpJ';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAGES={nouveau:'Nouveau',contact:'Contacté',devis:'Devis envoyé',negociation:'Négociation',gagne:'Gagné',perdu:'Perdu'};
+let mode='login';
+let data={prospects:[],opps:[],rems:[]};
+
+function show(id){['landing','auth','app'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
+function setMode(m){
+ mode=m;const l=m==='login';
+ $('#auth-title').textContent=l?'Connexion':'Créer un compte';
+ $('#auth-submit').textContent=l?'Se connecter':'Créer mon compte';
+ $('#auth-toggle').textContent=l?'Pas de compte ? Créer un compte':'Déjà un compte ? Se connecter';
+ $('#password').autocomplete=l?'current-password':'new-password';
+ $('#auth-msg').textContent='';
+}
+document.querySelectorAll('[data-auth]').forEach(b=>b.onclick=()=>{setMode(b.dataset.auth);show('auth')});
+$('#back').onclick=()=>show('landing');
+$('#auth-toggle').onclick=e=>{e.preventDefault();setMode(mode==='login'?'signup':'login')};
+$('#auth-form').onsubmit=async e=>{
+ e.preventDefault();
+ const msg=$('#auth-msg');msg.style.color='';msg.textContent='';
+ const email=$('#email').value.trim(),password=$('#password').value;
+ if(mode==='login'){
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error)msg.textContent='Connexion impossible : '+error.message;
+ }else{
+  const {data:d,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin}});
+  if(error)msg.textContent='Inscription impossible : '+error.message;
+  else if(!d.session){msg.style.color='var(--ok)';msg.textContent='Compte créé. Vérifiez votre e-mail pour confirmer, puis connectez-vous.'}
+ }
+};
+$('#logout').onclick=()=>sb.auth.signOut();
+sb.auth.onAuthStateChange((_ev,session)=>{
+ if(session){show('app');setTimeout(load,0)}else show('landing');
+});
+
+function nav(v){
+ ['dash','prospects','opps','reminders','ai'].forEach(x=>$('#view-'+x).classList.toggle('hidden',x!==v));
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>nav(b.dataset.view));
+
+async function load(){
+ const [p,o,r]=await Promise.all([
+  sb.from('prospects').select('*').order('created_at',{ascending:false}),
+  sb.from('opportunities').select('*').order('created_at',{ascending:false}),
+  sb.from('reminders').select('*').order('due_date')
+ ]);
+ if(p.error||o.error||r.error){alert('Erreur de chargement des données.');return}
+ data={prospects:p.data,opps:o.data,rems:r.data};
+ render();
+}
+
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const pname=id=>(data.prospects.find(p=>p.id===id)||{}).name||'—';
+const eur=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const remRow=r=>`<div class="card row"><div><b>${esc(pname(r.prospect_id))}</b><br><span class="${(r.due_date<today()&&!r.done)?'late':'muted'}">${new Date(r.due_date+'T00:00').toLocaleDateString('fr-FR')}</span> ${esc(r.note||'')}${r.done?' <span class="badge">fait</span>':''}</div><div>${r.done?'':`<button class="btn small" data-act="done" data-id="${r.id}">Fait</button> `}<button class="btn small danger" data-act="del-rem" data-id="${r.id}">Suppr.</button></div></div>`;
+
+function render(){
+ const open=data.opps.filter(o=>!['gagne','perdu'].includes(o.stage));
+ const pipe=open.reduce((s,o)=>s+Number(o.amount),0);
+ const won=data.opps.filter(o=>o.stage==='gagne').reduce((s,o)=>s+Number(o.amount),0);
+ const pending=data.rems.filter(r=>!r.done);
+ const overdue=pending.filter(r=>r.due_date<today());
+ const stat=(v,l)=>`<div class="card stat"><b>${esc(v)}</b><span>${l}</span></div>`;
+ $('#stats').innerHTML=
+  stat(data.prospects.filter(p=>p.status==='prospect').length,'Prospects')+
+  stat(data.prospects.filter(p=>p.status==='client').length,'Clients')+
+  stat(eur(pipe),'Pipeline en cours')+
+  stat(eur(won),'Chiffre gagné')+
+  stat(overdue.length,'Relances en retard');
+ const due=pending.filter(r=>r.due_date<=today());
+ $('#dash-reminders').innerHTML=due.length?due.map(remRow).join(''):'<p class="muted">Aucune relance à traiter aujourd’hui.</p>';
+
+ $('#list-prospects').innerHTML=data.prospects.map(p=>`<div class="card"><div class="row"><b>${esc(p.name)}</b><span class="badge">${esc(p.status)}</span></div><div class="muted">${esc([p.company,p.email,p.phone].filter(Boolean).join(' · '))}</div>${p.notes?`<p>${esc(p.notes)}</p>`:''}<div class="row"><span><button class="btn small ghost" data-act="msg" data-id="${p.id}">Message</button> <button class="btn small danger" data-act="del-prospect" data-id="${p.id}">Supprimer</button></span></div></div>`).join('')||'<p class="muted">Aucun contact pour le moment.</p>';
+
+ $('#list-opps').innerHTML=data.opps.map(o=>`<div class="card"><div class="row"><b>${esc(o.title)}</b><span>${eur(Number(o.amount))}</span></div><div class="muted">${esc(pname(o.prospect_id))}</div><div class="row" style="margin-top:8px"><select data-act="stage" data-id="${o.id}">${Object.entries(STAGES).map(([k,v])=>`<option value="${k}"${k===o.stage?' selected':''}>${v}</option>`).join('')}</select><button class="btn small danger" data-act="del-opp" data-id="${o.id}">Supprimer</button></div></div>`).join('')||'<p class="muted">Aucune opportunité pour le moment.</p>';
+
+ $('#list-rems').innerHTML=[...pending,...data.rems.filter(r=>r.done)].map(remRow).join('')||'<p class="muted">Aucun rappel pour le moment.</p>';
+
+ const opts='<option value="">Choisir un contact…</option>'+data.prospects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+ ['#opp-prospect','#rem-prospect','#ai-prospect'].forEach(s=>{const el=$(s),v=el.value;el.innerHTML=opts;el.value=v});
+}
+
+$('#app').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');
+ if(!b||b.tagName==='SELECT')return;
+ const id=b.dataset.id,a=b.dataset.act;
+ if(a==='msg'){$('#ai-prospect').value=id;nav('ai');return}
+ if(a==='done')await sb.from('reminders').update({done:true}).eq('id',id);
+ if(a==='del-rem')await sb.from('reminders').delete().eq('id',id);
+ if(a==='del-opp'&&confirm('Supprimer cette opportunité ?'))await sb.from('opportunities').delete().eq('id',id);
+ if(a==='del-prospect'&&confirm('Supprimer ce contact, ses opportunités et ses rappels ?'))await sb.from('prospects').delete().eq('id',id);
+ load();
+});
+$('#app').addEventListener('change',async e=>{
+ const s=e.target;
+ if(s.dataset&&s.dataset.act==='stage'){await sb.from('opportunities').update({stage:s.value}).eq('id',s.dataset.id);load()}
+});
+
+function bind(sel,table,map){
+ $(sel).onsubmit=async e=>{
+  e.preventDefault();
+  const f=e.target;
+  const {error}=await sb.from(table).insert(map(new FormData(f)));
+  if(error){alert('Erreur : '+error.message);return}
+  f.reset();load();
+ };
+}
+bind('#f-prospect','prospects',d=>({name:d.get('name').trim(),company:d.get('company').trim()||null,email:d.get('email').trim()||null,phone:d.get('phone').trim()||null,status:d.get('status'),notes:d.get('notes').trim()||null}));
+bind('#f-opp','opportunities',d=>({prospect_id:d.get('prospect_id'),title:d.get('title').trim(),amount:Number(d.get('amount')||0),stage:d.get('stage')}));
+bind('#f-rem','reminders',d=>({prospect_id:d.get('prospect_id'),due_date:d.get('due_date'),note:d.get('note').trim()||null}));
+
+function template(p,goal,tone){
+ const first=p.name.split(' ')[0];
+ const hello=tone==='formel'?`Bonjour ${p.name},`:`Bonjour ${first},`;
+ const bye=tone==='formel'?'Bien cordialement,':'À très bientôt,';
+ const co=p.company?` chez ${p.company}`:'';
+ const body={
+  devis:'Je me permets de revenir vers vous au sujet du devis que je vous ai transmis. Avez-vous pu l’examiner ? Je reste disponible pour répondre à vos questions ou l’ajuster à vos besoins.',
+  premier:`Je me permets de vous contacter car je pense pouvoir vous aider dans votre activité${co}. Seriez-vous disponible pour un échange de 15 minutes cette semaine ?`,
+  merci:'Merci pour le temps que vous m’avez consacré lors de notre échange. Je reste à votre disposition pour la suite et je vous envoie rapidement les éléments convenus.',
+  impaye:'Sauf erreur de ma part, la facture que je vous ai adressée n’a pas encore été réglée. Pourriez-vous me confirmer sa prise en charge ou la date de paiement prévue ?'
+ }[goal];
+ return `${hello}\n\n${body}\n\n${bye}\n[Votre prénom]`;
+}
+$('#ai-go').onclick=()=>{
+ const p=data.prospects.find(x=>x.id===$('#ai-prospect').value);
+ if(!p){alert('Choisissez un contact.');return}
+ $('#ai-out').value=template(p,$('#ai-goal').value,$('#ai-tone').value);
+ $('#ai-note').textContent='Modèle intégré. La génération par IA sera ajoutée à une prochaine étape.';
+};
+$('#ai-copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText($('#ai-out').value);$('#ai-note').textContent='Message copié.'}
+ catch(e){$('#ai-note').textContent='Copie impossible : sélectionnez le texte à la main.'}
+};
+</script>
+</body>
+</html>
